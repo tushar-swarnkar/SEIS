@@ -4,9 +4,9 @@ import com.potato.SEIS.Entity.User;
 import com.potato.SEIS.Repository.UserRepository;
 import com.potato.SEIS.Service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
+@Service
 public class UserServiceImpl implements UserService {
 
     UserRepository userRepository;
