@@ -110,4 +110,20 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
+
+    @Override
+    public ResponseEntity<String> deleteExpenseById(Long expenseId, Long userId) {
+        try {
+            Optional<Expense> expense = expenseRepository.findByIdAndUserId(expenseId, userId);
+            if (expense.isPresent()) {
+                expenseRepository.deleteById(expenseId);
+                return new ResponseEntity<>("Successfully deleted the Expense", HttpStatus.OK);
+            }
+            return new ResponseEntity<>("Cannot find expense by id: " + expenseId, HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+    }
 }

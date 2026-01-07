@@ -43,4 +43,12 @@ public class ExpenseController {
     ) {
         return expenseService.updateExpenseById(expenseId, requestDto, userId);
     }
+
+    @DeleteMapping("/{expenseId}/user/{userId}")
+    public ResponseEntity<String> deleteExpenseById(
+            @PathVariable Long expenseId,
+            @PathVariable Long userId
+    ) {
+        return expenseService.deleteExpenseById(expenseId, userId);
+    }
 }
