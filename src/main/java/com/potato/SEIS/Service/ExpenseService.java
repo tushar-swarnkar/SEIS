@@ -14,4 +14,6 @@ public interface ExpenseService {
     ResponseEntity<List<ExpenseResponse>> getExpensesByUser(Long userId);
 
     ResponseEntity<Expense> getExpenseById(Long expenseId, Long userId);
+
+    ResponseEntity<ExpenseResponse> updateExpenseById(Long expenseId, ExpenseRequest expenseDto, Long userId);
 }

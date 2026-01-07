@@ -85,4 +85,29 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
+
+    @Override
+    public ResponseEntity<ExpenseResponse> updateExpenseById(Long expenseId, ExpenseRequest expenseDto, Long userId) {
+        try {
+            Optional<Expense> expense = expenseRepository.findByIdAndUserId(expenseId, userId);
+            if (expense != null) {
+                expense.get().setTitle(expenseDto.getTitle());
+                expense.get().setAmount(expenseDto.getAmount());
+                expense.get().setCategory(expenseDto.getCategory());
+                expense.get().setExpenseDate(expenseDto.getExpenseDate());
+
+                expenseRepository.save(expense.get());
+
+                ExpenseResponse response = ExpenseMapper.toDto(expense.get());
+
+                return new ResponseEntity<>(response, HttpStatus.OK);
+            }
+
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+    }
 }

@@ -4,10 +4,8 @@ import com.potato.SEIS.DTO.ExpenseRequest;
 import com.potato.SEIS.DTO.ExpenseResponse;
 import com.potato.SEIS.Entity.Expense;
 import com.potato.SEIS.Service.ExpenseService;
-import com.potato.SEIS.Util.ExpenseMapper;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,5 +33,14 @@ public class ExpenseController {
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<ExpenseResponse>> getExpenseByUser(@PathVariable Long userId) {
         return expenseService.getExpensesByUser(userId);
+    }
+
+    @PutMapping("/{expenseId}/user/{userId}")
+    public ResponseEntity<ExpenseResponse> updateExpenseById(
+            @PathVariable("expenseId") Long expenseId,
+            @PathVariable("userId") Long userId,
+            @Valid @RequestBody ExpenseRequest requestDto
+    ) {
+        return expenseService.updateExpenseById(expenseId, requestDto, userId);
     }
 }
