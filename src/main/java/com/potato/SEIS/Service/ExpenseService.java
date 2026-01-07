@@ -1,14 +1,17 @@
 package com.potato.SEIS.Service;
 
+import com.potato.SEIS.DTO.ExpenseRequest;
+import com.potato.SEIS.DTO.ExpenseResponse;
 import com.potato.SEIS.Entity.Expense;
+import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
 public interface ExpenseService {
 
-    Expense createExpense(Expense expense, Long userId);
+    ResponseEntity<Expense> createExpense(ExpenseRequest expense, Long userId);
 
-    List<Expense> getExpensesByUser(Long userId);
+    ResponseEntity<List<ExpenseResponse>> getExpensesByUser(Long userId);
 
-    Expense getExpenseById(Long expenseId, Long userId);
+    ResponseEntity<Expense> getExpenseById(Long expenseId, Long userId);
 }

@@ -1,14 +1,21 @@
 package com.potato.SEIS.ServiceImpl;
 
+import com.potato.SEIS.DTO.ExpenseRequest;
+import com.potato.SEIS.DTO.ExpenseResponse;
 import com.potato.SEIS.Entity.Expense;
 import com.potato.SEIS.Entity.User;
 import com.potato.SEIS.Repository.ExpenseRepository;
 import com.potato.SEIS.Repository.UserRepository;
 import com.potato.SEIS.Service.ExpenseService;
+import com.potato.SEIS.Util.ExpenseMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ExpenseServiceImpl implements ExpenseService {
@@ -23,29 +30,59 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
     @Override
-    public Expense createExpense(Expense expense, Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User Not Found!!"));
-
-        expense.setUser(user);
-        return expenseRepository.save(expense);
-    }
-
-    @Override
-    public List<Expense> getExpensesByUser(Long userId) {
-        User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User Not Found!!"));
-
-        return expenseRepository.findByUser(user);
-    }
-
-    @Override
-    public Expense getExpenseById(Long expenseId, Long userId) {
-        Expense expense = expenseRepository.findById(expenseId).orElseThrow(() -> new RuntimeException("Expense Not Found!!"));
-
-        if (!expense.getUser().getId().equals(userId)) {
-            throw new RuntimeException("Unauthorized access to Expense");
+    public ResponseEntity<Expense> createExpense(ExpenseRequest requestDto, Long userId) {
+        try {
+            Optional<User> user = userRepository.findById(userId);
+            if (user.isPresent()) {
+                Expense expense = ExpenseMapper.toEntity(requestDto);
+                return new ResponseEntity<>(expense, HttpStatus.CREATED);
+            }
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
-        return expense;
+        return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+    }
+
+    @Override
+    public ResponseEntity<List<ExpenseResponse>> getExpensesByUser(Long userId) {
+        try {
+            Optional<User> user = userRepository.findById(userId);
+            if (user.isPresent()) {
+                List<Expense> expenses = expenseRepository.findByUser(user.get());
+
+                List<ExpenseResponse> responseList = expenses.stream()
+                        .map(ExpenseMapper::toDto)
+                        .toList();
+
+                return new ResponseEntity<>(responseList, HttpStatus.OK);
+            }
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return new ResponseEntity<>(new ArrayList<>(), HttpStatus.BAD_REQUEST);
+    }
+
+    @Override
+    public ResponseEntity<Expense> getExpenseById(Long expenseId, Long userId) {
+        try {
+            Optional<Expense> expense = expenseRepository.findById(expenseId);
+            Optional<User> user = userRepository.findById(userId);
+
+            if (user.isPresent() && expense.isPresent()) {
+                return new ResponseEntity<>(expense.get(), HttpStatus.OK);
+            } else if (!expense.get().getUser().getId().equals(userId)) {
+                throw new RuntimeException("Unauthorized access to Expense");
+            }
+
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
 }

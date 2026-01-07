@@ -29,22 +29,11 @@ public class ExpenseController {
             @PathVariable Long userId,
             @Valid @RequestBody ExpenseRequest requestDto
     ) {
-        Expense expense = ExpenseMapper.toEntity(requestDto);
-        Expense savedExpense = expenseService.createExpense(expense, userId);
-
-        return new ResponseEntity<>(savedExpense, HttpStatus.CREATED);
+        return expenseService.createExpense(requestDto, userId);
     }
 
     @GetMapping("/user/{userId}")
-    public ResponseEntity<List<ExpenseResponse>> getExpenseByUser(
-            @PathVariable Long userId
-    ) {
-        List<Expense> expenseList = expenseService.getExpensesByUser(userId);
-
-        List<ExpenseResponse> response = expenseList.stream()
-                .map(ExpenseMapper::toDto)
-                .toList();
-
-        return new ResponseEntity<>(response, HttpStatus.OK);
+    public ResponseEntity<List<ExpenseResponse>> getExpenseByUser(@PathVariable Long userId) {
+        return expenseService.getExpensesByUser(userId);
     }
 }
