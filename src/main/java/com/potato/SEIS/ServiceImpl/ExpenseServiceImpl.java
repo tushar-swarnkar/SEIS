@@ -126,4 +126,27 @@ public class ExpenseServiceImpl implements ExpenseService {
 
         return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
     }
+
+    @Override
+    public ResponseEntity<List<ExpenseResponse>> getExpensesByMonth(int month, int year, Long userId) {
+        try {
+            Optional<User> user = userRepository.findById(userId);
+            if (user.isEmpty()) {
+                return new ResponseEntity<>(new ArrayList<>(), HttpStatus.NOT_FOUND);
+            }
+
+            Optional<List<Expense>> expenseList = expenseRepository.findByMonth(userId, month, year);
+            if (expenseList.isEmpty()) return new ResponseEntity<>(new ArrayList<>(), HttpStatus.NOT_FOUND);
+
+            List<ExpenseResponse> expenses = expenseList.get().stream()
+                    .map(ExpenseMapper::toDto)
+                    .toList();
+
+            return new ResponseEntity<>(expenses, HttpStatus.OK);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return new ResponseEntity<>(new ArrayList<>(), HttpStatus.BAD_REQUEST);
+    }
 }

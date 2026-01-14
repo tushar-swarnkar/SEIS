@@ -51,4 +51,13 @@ public class ExpenseController {
     ) {
         return expenseService.deleteExpenseById(expenseId, userId);
     }
+
+    @GetMapping("/summary/monthly")
+    public ResponseEntity<List<ExpenseResponse>> getExpensesByMonth(
+            @RequestParam int month,
+            @RequestParam int year,
+            @RequestParam Long userId
+    ) {
+        return expenseService.getExpensesByMonth(month, year, userId);
+    }
 }

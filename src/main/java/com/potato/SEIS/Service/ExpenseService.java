@@ -18,4 +18,6 @@ public interface ExpenseService {
     ResponseEntity<ExpenseResponse> updateExpenseById(Long expenseId, ExpenseRequest expenseDto, Long userId);
 
     ResponseEntity<String> deleteExpenseById(Long expenseId, Long userId);
+
+    ResponseEntity<List<ExpenseResponse>> getExpensesByMonth(int month, int year, Long userId);
 }
