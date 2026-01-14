@@ -19,4 +19,7 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
 
     @Query(nativeQuery = true, value = "select * from expense e where e.user_id=:userId and MONTH(e.created_at)=:month and YEAR(e.created_at)=:year")
     Optional<List<Expense>> findByMonth(Long userId, int month, int year);
+
+    @Query(nativeQuery = true, value = "select * from expense e where e.user_id=:userId and e.category=:category")
+    Optional<List<Expense>> findByCategory(Long userId, String category);
 }

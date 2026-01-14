@@ -60,4 +60,12 @@ public class ExpenseController {
     ) {
         return expenseService.getExpensesByMonth(month, year, userId);
     }
+
+    @GetMapping("/category")
+    public ResponseEntity<List<ExpenseResponse>> getExpensesByCategory(
+            @RequestParam Long userId,
+            @RequestParam String category
+    ) {
+        return expenseService.getExpensesByCategory(userId, category);
+    }
 }
