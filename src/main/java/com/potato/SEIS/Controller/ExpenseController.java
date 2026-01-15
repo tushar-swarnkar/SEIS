@@ -7,6 +7,7 @@ import com.potato.SEIS.Service.ExpenseService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,12 +23,11 @@ public class ExpenseController {
         this.expenseService = expenseService;
     }
 
-    @PostMapping("/user/{userId}")
+    @PostMapping
     public ResponseEntity<Expense> createExpense(
-            @PathVariable Long userId,
             @Valid @RequestBody ExpenseRequest requestDto
     ) {
-        return expenseService.createExpense(requestDto, userId);
+        return expenseService.createExpense(requestDto);
     }
 
     @GetMapping("/user/{userId}")

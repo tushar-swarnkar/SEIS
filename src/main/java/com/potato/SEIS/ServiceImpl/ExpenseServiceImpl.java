@@ -11,6 +11,8 @@ import com.potato.SEIS.Util.ExpenseMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -30,14 +32,21 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
     @Override
-    public ResponseEntity<Expense> createExpense(ExpenseRequest requestDto, Long userId) {
+    public ResponseEntity<Expense> createExpense(ExpenseRequest requestDto) {
         try {
-            Optional<User> user = userRepository.findById(userId);
-            if (user.isPresent()) {
-                Expense expense = ExpenseMapper.toEntity(requestDto);
-                return new ResponseEntity<>(expense, HttpStatus.CREATED);
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            System.out.println("AUTHENTICATION NAME: " + authentication.getName());
+            String email = authentication.getName();
+
+            Optional<User> user = userRepository.findByEmail(email);
+            if (user.isEmpty()) {
+                return new ResponseEntity<>(HttpStatus.NOT_FOUND);
             }
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+            Expense expense = ExpenseMapper.toEntity(requestDto);
+            expense.setUser(user.get());
+
+            Expense savedExpense = expenseRepository.save(expense);
+            return new ResponseEntity<>(savedExpense, HttpStatus.CREATED);
         } catch (Exception e) {
             e.printStackTrace();
         }

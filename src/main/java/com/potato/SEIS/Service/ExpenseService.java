@@ -9,7 +9,7 @@ import java.util.List;
 
 public interface ExpenseService {
 
-    ResponseEntity<Expense> createExpense(ExpenseRequest expense, Long userId);
+    ResponseEntity<Expense> createExpense(ExpenseRequest expense);
 
     ResponseEntity<List<ExpenseResponse>> getExpensesByUser(Long userId);
 
