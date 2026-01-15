@@ -11,15 +11,15 @@ public interface ExpenseService {
 
     ResponseEntity<Expense> createExpense(ExpenseRequest expense);
 
-    ResponseEntity<List<ExpenseResponse>> getExpensesByUser(Long userId);
+    ResponseEntity<List<ExpenseResponse>> getExpensesByUser();
 
     ResponseEntity<Expense> getExpenseById(Long expenseId, Long userId);
 
-    ResponseEntity<ExpenseResponse> updateExpenseById(Long expenseId, ExpenseRequest expenseDto, Long userId);
+    ResponseEntity<ExpenseResponse> updateExpenseById(Long expenseId, ExpenseRequest expenseDto);
 
-    ResponseEntity<String> deleteExpenseById(Long expenseId, Long userId);
+    ResponseEntity<String> deleteExpenseById(Long expenseId);
 
-    ResponseEntity<List<ExpenseResponse>> getExpensesByMonth(int month, int year, Long userId);
+    ResponseEntity<List<ExpenseResponse>> getExpensesByMonth(int month, int year);
 
-    ResponseEntity<List<ExpenseResponse>> getExpensesByCategory(Long userId, String category);
+    ResponseEntity<List<ExpenseResponse>> getExpensesByCategory(String category);
 }

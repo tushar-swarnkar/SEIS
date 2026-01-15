@@ -55,9 +55,12 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
     @Override
-    public ResponseEntity<List<ExpenseResponse>> getExpensesByUser(Long userId) {
+    public ResponseEntity<List<ExpenseResponse>> getExpensesByUser() {
         try {
-            Optional<User> user = userRepository.findById(userId);
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String email = authentication.getName();
+            Optional<User> user = userRepository.findByEmail(email);
+
             if (user.isPresent()) {
                 List<Expense> expenses = expenseRepository.findByUser(user.get());
 
@@ -96,22 +99,28 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
     @Override
-    public ResponseEntity<ExpenseResponse> updateExpenseById(Long expenseId, ExpenseRequest expenseDto, Long userId) {
+    public ResponseEntity<ExpenseResponse> updateExpenseById(Long expenseId, ExpenseRequest expenseDto) {
         try {
-            Optional<Expense> expense = expenseRepository.findByIdAndUserId(expenseId, userId);
-            if (expense != null) {
-                expense.get().setTitle(expenseDto.getTitle());
-                expense.get().setAmount(expenseDto.getAmount());
-                expense.get().setCategory(expenseDto.getCategory());
-                expense.get().setExpenseDate(expenseDto.getExpenseDate());
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String email = authentication.getName();
+            Optional<User> user = userRepository.findByEmail(email);
+            if (!user.isEmpty()) {
+                Long userId = user.get().getId();
+                Optional<Expense> expense = expenseRepository.findByIdAndUserId(expenseId, userId);
 
-                expenseRepository.save(expense.get());
+                if (expense != null) {
+                    expense.get().setTitle(expenseDto.getTitle());
+                    expense.get().setAmount(expenseDto.getAmount());
+                    expense.get().setCategory(expenseDto.getCategory());
+                    expense.get().setExpenseDate(expenseDto.getExpenseDate());
 
-                ExpenseResponse response = ExpenseMapper.toDto(expense.get());
+                    expenseRepository.save(expense.get());
 
-                return new ResponseEntity<>(response, HttpStatus.OK);
+                    ExpenseResponse response = ExpenseMapper.toDto(expense.get());
+
+                    return new ResponseEntity<>(response, HttpStatus.OK);
+                }
             }
-
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         } catch (Exception e) {
             e.printStackTrace();
@@ -121,14 +130,21 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
     @Override
-    public ResponseEntity<String> deleteExpenseById(Long expenseId, Long userId) {
+    public ResponseEntity<String> deleteExpenseById(Long expenseId) {
         try {
-            Optional<Expense> expense = expenseRepository.findByIdAndUserId(expenseId, userId);
-            if (expense.isPresent()) {
-                expenseRepository.deleteById(expenseId);
-                return new ResponseEntity<>("Successfully deleted the Expense", HttpStatus.OK);
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String email = authentication.getName();
+            Optional<User> user = userRepository.findByEmail(email);
+            if (user.isPresent()) {
+                Long userId = user.get().getId();
+                Optional<Expense> expense = expenseRepository.findByIdAndUserId(expenseId, userId);
+                if (expense.isPresent()) {
+                    expenseRepository.deleteById(expenseId);
+                    return new ResponseEntity<>("Successfully deleted the Expense", HttpStatus.OK);
+                }
+                return new ResponseEntity<>("Expense with id:" + expenseId + " does not exist!", HttpStatus.NOT_FOUND);
             }
-            return new ResponseEntity<>("Cannot find expense by id: " + expenseId, HttpStatus.NOT_FOUND);
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -137,13 +153,15 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
     @Override
-    public ResponseEntity<List<ExpenseResponse>> getExpensesByMonth(int month, int year, Long userId) {
+    public ResponseEntity<List<ExpenseResponse>> getExpensesByMonth(int month, int year) {
         try {
-            Optional<User> user = userRepository.findById(userId);
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String email = authentication.getName();
+            Optional<User> user = userRepository.findByEmail(email);
             if (user.isEmpty()) {
                 return new ResponseEntity<>(new ArrayList<>(), HttpStatus.NOT_FOUND);
             }
-
+            Long userId = user.get().getId();
             Optional<List<Expense>> expenseList = expenseRepository.findByMonth(userId, month, year);
             if (expenseList.isEmpty()) return new ResponseEntity<>(new ArrayList<>(), HttpStatus.NOT_FOUND);
 
@@ -160,11 +178,14 @@ public class ExpenseServiceImpl implements ExpenseService {
     }
 
     @Override
-    public ResponseEntity<List<ExpenseResponse>> getExpensesByCategory(Long userId, String category) {
+    public ResponseEntity<List<ExpenseResponse>> getExpensesByCategory(String category) {
         try {
-            Optional<User> user = userRepository.findById(userId);
+            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+            String email = authentication.getName();
+            Optional<User> user = userRepository.findByEmail(email);
             if (user.isEmpty()) return new ResponseEntity<>(new ArrayList<>(), HttpStatus.NOT_FOUND);
 
+            Long userId = user.get().getId();
             Optional<List<Expense>> expenseList = expenseRepository.findByCategory(userId, category);
             if (expenseList.isEmpty()) return new ResponseEntity<>(new ArrayList<>(), HttpStatus.NOT_FOUND);
 

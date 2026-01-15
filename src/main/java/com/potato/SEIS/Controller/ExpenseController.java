@@ -30,42 +30,34 @@ public class ExpenseController {
         return expenseService.createExpense(requestDto);
     }
 
-    @GetMapping("/user/{userId}")
-    public ResponseEntity<List<ExpenseResponse>> getExpenseByUser(@PathVariable Long userId) {
-        return expenseService.getExpensesByUser(userId);
+    @GetMapping("/expense-list")
+    public ResponseEntity<List<ExpenseResponse>> getExpenseByUser() {
+        return expenseService.getExpensesByUser();
     }
 
-    @PutMapping("/{expenseId}/user/{userId}")
+    @PutMapping("/{expenseId}")
     public ResponseEntity<ExpenseResponse> updateExpenseById(
             @PathVariable("expenseId") Long expenseId,
-            @PathVariable("userId") Long userId,
             @Valid @RequestBody ExpenseRequest requestDto
     ) {
-        return expenseService.updateExpenseById(expenseId, requestDto, userId);
+        return expenseService.updateExpenseById(expenseId, requestDto);
     }
 
-    @DeleteMapping("/{expenseId}/user/{userId}")
-    public ResponseEntity<String> deleteExpenseById(
-            @PathVariable Long expenseId,
-            @PathVariable Long userId
-    ) {
-        return expenseService.deleteExpenseById(expenseId, userId);
+    @DeleteMapping("/{expenseId}")
+    public ResponseEntity<String> deleteExpenseById(@PathVariable Long expenseId) {
+        return expenseService.deleteExpenseById(expenseId);
     }
 
     @GetMapping("/summary/monthly")
     public ResponseEntity<List<ExpenseResponse>> getExpensesByMonth(
             @RequestParam int month,
-            @RequestParam int year,
-            @RequestParam Long userId
+            @RequestParam int year
     ) {
-        return expenseService.getExpensesByMonth(month, year, userId);
+        return expenseService.getExpensesByMonth(month, year);
     }
 
     @GetMapping("/category")
-    public ResponseEntity<List<ExpenseResponse>> getExpensesByCategory(
-            @RequestParam Long userId,
-            @RequestParam String category
-    ) {
-        return expenseService.getExpensesByCategory(userId, category);
+    public ResponseEntity<List<ExpenseResponse>> getExpensesByCategory(@RequestParam String category) {
+        return expenseService.getExpensesByCategory(category);
     }
 }
