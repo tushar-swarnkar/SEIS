@@ -5,6 +5,7 @@ target/
 !**/src/test/**/target/
 
 ./src/main/java/resources/application.yml
+application cofig
 
 ### STS ###
 .apt_generated
@@ -34,3 +35,4 @@ build/
 ### VS Code ###
 .vscode/
 /src/main/resources/application.yml
+/application cofig
