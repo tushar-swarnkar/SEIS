@@ -1,4 +1,3 @@
-version: "3.8"
 
 services:
    mysql:
@@ -10,12 +9,25 @@ services:
          MYSQL_DATABASE: expense_db
          MYSQL_USER: potato
          MYSQL_PASSWORD: potato_secret
-
+         MYSQL_ROOT_HOST: "%"
       ports:
          -  3306:3306
-
       volumes:
          -  mysql_data:/var/lib/mysql
+
+   app:
+      build: .
+      container_name: seis-app
+      depends_on:
+         - mysql
+      ports:
+         -  "8080:8080"
+      environment:
+         SPRING_PROFILES_ACTIVE: prod
+         DB_URL: jdbc:mysql://mysql:3306/expense_db
+         DB_USERNAME: potato
+         DB_PASSWORD: potato_secret
+      restart: always
 
 volumes:
    mysql_data:
