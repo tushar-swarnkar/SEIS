@@ -15,7 +15,6 @@ services:
 
    app:
       image: seis-app
-      build: .
       container_name: seis-app
       depends_on:
          - mysql
