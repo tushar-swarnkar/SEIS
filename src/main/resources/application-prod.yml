@@ -1,5 +1,6 @@
 
 server:
+   address: 0.0.0.0
    port: ${SERVER_PORT:8080}
 
 spring:
@@ -15,7 +16,7 @@ spring:
    jpa:
       show-sql: false
       hibernate:
-         ddl-auto: validate
+         ddl-auto: update
 
 logging:
    file:
